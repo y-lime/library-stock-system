@@ -61,7 +61,7 @@ public class StatisticsService {
             statistics.put("totalCount", 0L);
             statistics.put("availableCount", 0L);
             statistics.put("loanedCount", 0L);
-            statistics.put("decommissionedount", 0L);
+            statistics.put("decommissionedCount", 0L);
         }
         
         return statistics;
@@ -84,15 +84,15 @@ public class StatisticsService {
             // 総利用者数を計算
             long totalCount = activeCount + inactiveCount;
             
-            statistics.put("total_count", totalCount);
-            statistics.put("active_count", activeCount);
-            statistics.put("inactive_count", inactiveCount);
+            statistics.put("totalCount", totalCount);
+            statistics.put("activeCount", activeCount);
+            statistics.put("inactiveCount", inactiveCount);
             
         } catch (Exception e) {
             // エラーが発生した場合は0で初期化
-            statistics.put("total_count", 0L);
-            statistics.put("active_count", 0L);
-            statistics.put("inactive_count", 0L);
+            statistics.put("totalCount", 0L);
+            statistics.put("activeCount", 0L);
+            statistics.put("inactiveCount", 0L);
         }
         
         return statistics;

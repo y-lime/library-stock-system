@@ -20,4 +20,9 @@ public interface ConfigMapper {
      * @param config 更新するシステム設定
      */
     void update(SystemConfig config);
+    /**
+     * システム設定を挿入する
+     * @param config 挿入するシステム設定
+     */
+    void insert(SystemConfig config);
 }

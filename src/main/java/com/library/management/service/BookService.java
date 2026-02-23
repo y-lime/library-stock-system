@@ -255,10 +255,10 @@ public class BookService {
      */
     private Map<String, Object> createEmptyInventorySummary() {
         Map<String, Object> summary = new HashMap<>();
-        summary.put("total_count", 0L);
-        summary.put("available_count", 0L);
-        summary.put("loaned_count", 0L);
-        summary.put("decommissioned_count", 0L);
+        summary.put("totalCount", 0L);
+        summary.put("availableCount", 0L);
+        summary.put("loanedCount", 0L);
+        summary.put("decommissionedCount", 0L);
         return summary;
     }
 }

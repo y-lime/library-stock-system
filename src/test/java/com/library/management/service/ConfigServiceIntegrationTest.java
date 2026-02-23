@@ -1,12 +1,16 @@
 package com.library.management.service;
 
+import com.library.management.mapper.ConfigMapper;
 import com.library.management.model.SystemConfig;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -20,6 +24,28 @@ class ConfigServiceIntegrationTest {
     
     @Autowired
     private ConfigService configService;
+    
+    @Autowired
+    private ConfigMapper configMapper;
+    
+    @BeforeEach
+    void setUp() {
+        // テストデータを初期化
+        SystemConfig config = new SystemConfig();
+        config.setId(1L);
+        config.setMaxLoanLimit(5);
+        config.setLoanPeriodDays(14);
+        config.setUpdatedAt(LocalDateTime.now());
+        config.setUpdatedBy("system");
+        
+        // 既存のデータがあれば更新、なければ挿入
+        SystemConfig existing = configMapper.selectConfig();
+        if (existing == null) {
+            configMapper.insert(config);
+        } else {
+            configMapper.update(config);
+        }
+    }
     
     @Test
     @DisplayName("統合テスト: 設定の取得と更新")

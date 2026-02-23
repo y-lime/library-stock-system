@@ -1,161 +1,51 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" 
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layout}">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>利用者貸出状況</title>
+    <meta charset="UTF-8">
+    <title>利用者の貸出履歴</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <div layout:fragment="content">
-        <div class="mb-4">
-            <h2><i class="bi bi-book"></i> 利用者貸出状況</h2>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a th:href="@{/patrons}">利用者一覧</a></li>
-                    <li class="breadcrumb-item">
-                        <a th:href="@{/patrons/{id}(id=${patron.id})}" th:text="${patron.name}">利用者</a>
-                    </li>
-                    <li class="breadcrumb-item active" aria-current="page">貸出状況</li>
-                </ol>
-            </nav>
-        </div>
+    <div class="container mt-4">
+        <h2>利用者の貸出履歴</h2>
         
-        <!-- 利用者情報サマリー -->
-        <div class="card mb-4">
+        <div class="card mb-3">
             <div class="card-body">
-                <div class="row align-items-center">
-                    <div class="col-md-8">
-                        <h4 class="mb-2">
-                            <i class="bi bi-person"></i> 
-                            <span th:text="${patron.name}">氏名</span>
-                        </h4>
-                        <p class="text-muted mb-0">
-                            <i class="bi bi-telephone"></i> 
-                            <span th:text="${patron.contact}">連絡先</span>
-                        </p>
-                    </div>
-                    <div class="col-md-4 text-end">
-                        <span th:if="${patron.status.name() == 'ACTIVE'}" 
-                              class="badge bg-success fs-6">有効</span>
-                        <span th:if="${patron.status.name() == 'INACTIVE'}" 
-                              class="badge bg-secondary fs-6">無効</span>
-                    </div>
-                </div>
+                <h5 class="card-title" th:text="${patron.name}"></h5>
+                <p class="card-text">
+                    <strong>連絡先:</strong> <span th:text="${patron.contact}"></span><br>
+                    <strong>状態:</strong> <span th:text="${patron.status}"></span>
+                </p>
             </div>
         </div>
         
-        <!-- 貸出状況 -->
-        <div class="card">
-            <div class="card-header">
-                <i class="bi bi-list-ul"></i> 現在の貸出
-                <span class="badge bg-secondary ms-2" th:text="${#lists.size(loans)}">0</span> 件
-            </div>
-            <div class="card-body">
-                <div th:if="${#lists.isEmpty(loans)}" class="text-center text-muted py-5">
-                    <i class="bi bi-inbox" style="font-size: 3rem;"></i>
-                    <p class="mt-3">現在貸出中の書籍はありません</p>
-                </div>
-                
-                <div th:if="${!#lists.isEmpty(loans)}" class="table-responsive">
-                    <table class="table table-hover">
-                        <thead class="table-light">
-                            <tr>
-                                <th>書籍タイトル</th>
-                                <th>著者</th>
-                                <th>貸出日</th>
-                                <th>返却予定日</th>
-                                <th>経過日数</th>
-                                <th>状態</th>
-                                <th>操作</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:each="loan : ${loans}" 
-                                th:classappend="${loan.overdueDays != null && loan.overdueDays > 0} ? 'table-danger' : ''">
-                                <td>
-                                    <a th:if="${loan.book != null}" 
-                                       th:href="@{/books/{id}(id=${loan.book.id})}" 
-                                       th:text="${loan.book.title}"
-                                       class="text-decoration-none">
-                                        タイトル
-                                    </a>
-                                    <span th:if="${loan.book == null}">-</span>
-                                </td>
-                                <td th:text="${loan.book != null ? loan.book.author : '-'}">著者</td>
-                                <td th:text="${#temporals.format(loan.loanDate, 'yyyy-MM-dd')}">
-                                    貸出日
-                                </td>
-                                <td th:text="${#temporals.format(loan.dueDate, 'yyyy-MM-dd')}">
-                                    返却予定日
-                                </td>
-                                <td>
-                                    <span th:if="${loan.loanDate != null}"
-                                          th:with="daysPassed=${T(java.time.temporal.ChronoUnit).DAYS.between(loan.loanDate, T(java.time.LocalDate).now())}"
-                                          th:text="${daysPassed} + '日'">
-                                        経過日数
-                                    </span>
-                                    <span th:if="${loan.loanDate == null}">-</span>
-                                </td>
-                                <td>
-                                    <span th:if="${loan.overdueDays == null || loan.overdueDays == 0}" 
-                                          class="badge bg-success">正常</span>
-                                    <span th:if="${loan.overdueDays != null && loan.overdueDays > 0}" 
-                                          class="badge bg-danger">
-                                        延滞 (<span th:text="${loan.overdueDays}">0</span>日)
-                                    </span>
-                                </td>
-                                <td>
-                                    <form th:action="@{/loans/{id}/return(id=${loan.id})}" 
-                                          method="post" 
-                                          style="display: inline;">
-                                        <button type="submit" 
-                                                class="btn btn-sm btn-success"
-                                                title="返却処理">
-                                            <i class="bi bi-check-circle"></i> 返却
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                
-                <!-- 延滞がある場合の警告 -->
-                <div th:if="${!#lists.isEmpty(loans)}" class="mt-3">
-                    <div th:with="overdueCount=${#lists.size(#lists.select(loans, 'overdueDays != null and overdueDays > 0'))}">
-                        <div th:if="${overdueCount > 0}" class="alert alert-danger">
-                            <i class="bi bi-exclamation-triangle"></i>
-                            <strong>延滞警告:</strong> 
-                            <span th:text="${overdueCount}">0</span> 件の延滞があります
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <h3>貸出履歴</h3>
+        <div th:if="${loans.isEmpty()}" class="alert alert-info">
+            貸出履歴がありません
         </div>
         
-        <!-- 操作ボタン -->
-        <div class="d-flex justify-content-between mt-4">
-            <a th:href="@{/patrons/{id}(id=${patron.id})}" class="btn btn-secondary">
-                <i class="bi bi-arrow-left"></i> 利用者詳細に戻る
-            </a>
-            <a th:href="@{/loans/new?patronId={id}(id=${patron.id})}" 
-               class="btn btn-primary"
-               th:if="${patron.status.name() == 'ACTIVE'}">
-                <i class="bi bi-plus-circle"></i> 新規貸出
-            </a>
-        </div>
+        <table th:unless="${loans.isEmpty()}" class="table table-striped">
+            <thead>
+                <tr>
+                    <th>書籍ID</th>
+                    <th>貸出日</th>
+                    <th>返却期限</th>
+                    <th>返却日</th>
+                    <th>状態</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="loan : ${loans}">
+                    <td th:text="${loan.bookId}"></td>
+                    <td th:text="${loan.loanDate}"></td>
+                    <td th:text="${loan.dueDate}"></td>
+                    <td th:text="${loan.returnDate} ?: '-'"></td>
+                    <td th:text="${loan.status}"></td>
+                </tr>
+            </tbody>
+        </table>
         
-        <!-- 情報メッセージ -->
-        <div class="alert alert-info mt-4">
-            <i class="bi bi-info-circle"></i>
-            <strong>貸出状況について:</strong>
-            <ul class="mb-0 mt-2">
-                <li>現在貸出中の書籍のみが表示されます</li>
-                <li>返却予定日を過ぎた書籍は赤色で表示されます</li>
-                <li>返却処理は各行の「返却」ボタンから実行できます</li>
-                <li>貸出履歴を確認するには、貸出管理メニューから「貸出履歴」を選択してください</li>
-            </ul>
-        </div>
+        <a th:href="@{/patrons/{id}(id=${patron.id})}" class="btn btn-secondary">戻る</a>
     </div>
 </body>
 </html>

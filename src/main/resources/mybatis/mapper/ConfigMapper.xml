@@ -27,4 +27,10 @@
         WHERE id = 1
     </update>
 
+    <!-- Insert Config -->
+    <insert id="insert" parameterType="com.library.management.model.SystemConfig">
+        INSERT INTO system_config (id, max_loan_limit, loan_period_days, updated_at, updated_by)
+        VALUES (#{id}, #{maxLoanLimit}, #{loanPeriodDays}, #{updatedAt}, #{updatedBy})
+    </insert>
+
 </mapper>
