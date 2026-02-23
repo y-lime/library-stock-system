@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>ホーム</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-book-half display-1 text-primary mb-4"></i>
+                        <h2 class="mb-3">図書館蔵書管理システムへようこそ</h2>
+                        <p class="lead text-muted mb-4">
+                            蔵書の管理、利用者の管理、貸出・返却処理を効率的に行えます
+                        </p>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                            <a th:href="@{/statistics}" class="btn btn-primary btn-lg">
+                                <i class="bi bi-speedometer2"></i> ダッシュボードへ
+                            </a>
+                            <a th:href="@{/books}" class="btn btn-outline-primary btn-lg">
+                                <i class="bi bi-book"></i> 蔵書管理
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-book display-4 text-primary mb-3"></i>
+                        <h5 class="card-title">蔵書管理</h5>
+                        <p class="card-text">書籍の登録、検索、更新、除籍を行います</p>
+                        <a th:href="@{/books}" class="btn btn-sm btn-outline-primary">詳細</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-people display-4 text-success mb-3"></i>
+                        <h5 class="card-title">利用者管理</h5>
+                        <p class="card-text">利用者の登録、検索、更新、無効化を行います</p>
+                        <a th:href="@{/patrons}" class="btn btn-sm btn-outline-success">詳細</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-arrow-left-right display-4 text-warning mb-3"></i>
+                        <h5 class="card-title">貸出管理</h5>
+                        <p class="card-text">書籍の貸出、返却、履歴管理を行います</p>
+                        <a th:href="@{/loans}" class="btn btn-sm btn-outline-warning">詳細</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

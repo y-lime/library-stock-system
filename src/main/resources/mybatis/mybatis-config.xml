@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+    <settings>
+        <!-- Enable automatic camelCase mapping -->
+        <setting name="mapUnderscoreToCamelCase" value="true"/>
+        
+        <!-- Enable lazy loading -->
+        <setting name="lazyLoadingEnabled" value="true"/>
+        
+        <!-- Use column label instead of column name -->
+        <setting name="useColumnLabel" value="true"/>
+        
+        <!-- Enable caching -->
+        <setting name="cacheEnabled" value="true"/>
+        
+        <!-- Log implementation -->
+        <setting name="logImpl" value="SLF4J"/>
+    </settings>
+    
+    <typeAliases>
+        <package name="com.library.management.model"/>
+    </typeAliases>
+    
+    <typeHandlers>
+        <!-- Custom UUID Type Handler -->
+        <typeHandler handler="com.library.management.config.UUIDTypeHandler" javaType="java.util.UUID" jdbcType="OTHER"/>
+    </typeHandlers>
+</configuration>

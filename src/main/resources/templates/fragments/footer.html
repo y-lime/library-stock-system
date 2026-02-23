@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <!-- Footer Fragment -->
+    <footer th:fragment="footer" class="bg-light text-center text-muted py-4 mt-5 border-top">
+        <div class="container">
+            <p class="mb-1">
+                <i class="bi bi-book-half"></i> 図書館蔵書管理システム
+            </p>
+            <p class="mb-0 small">
+                &copy; <span th:text="${#dates.year(#dates.createNow())}">2024</span> Library Management System. All rights reserved.
+            </p>
+        </div>
+    </footer>
+</body>
+</html>

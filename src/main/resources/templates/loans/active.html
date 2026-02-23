@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>貸出中一覧</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-list-check"></i> 貸出中一覧</h2>
+            <a th:href="@{/loans/new}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> 新規貸出
+            </a>
+        </div>
+        
+        <!-- 統計情報 -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card border-primary">
+                    <div class="card-body text-center">
+                        <i class="bi bi-book text-primary" style="font-size: 2rem;"></i>
+                        <h3 class="mt-2 mb-0" th:text="${#lists.size(loans)}">0</h3>
+                        <p class="text-muted mb-0">貸出中</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-warning">
+                    <div class="card-body text-center">
+                        <i class="bi bi-exclamation-triangle text-warning" style="font-size: 2rem;"></i>
+                        <h3 class="mt-2 mb-0" th:text="${#lists.size(loans.?[overdueDays != null && overdueDays > 0])}">0</h3>
+                        <p class="text-muted mb-0">延滞中</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-info">
+                    <div class="card-body text-center">
+                        <i class="bi bi-calendar-check text-info" style="font-size: 2rem;"></i>
+                        <h3 class="mt-2 mb-0" th:text="${#lists.size(loans.?[overdueDays == null || overdueDays <= 0])}">0</h3>
+                        <p class="text-muted mb-0">期限内</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 貸出中一覧 -->
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-list-ul"></i> 貸出中の蔵書
+                <span class="badge bg-secondary ms-2" th:text="${#lists.size(loans)}">0</span> 件
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(loans)}" class="text-center text-muted py-5">
+                    <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                    <p class="mt-3">現在貸出中の蔵書はありません</p>
+                    <a th:href="@{/loans/new}" class="btn btn-primary mt-2">
+                        <i class="bi bi-plus-circle"></i> 新規貸出
+                    </a>
+                </div>
+                
+                <div th:if="${!#lists.isEmpty(loans)}" class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>蔵書</th>
+                                <th>利用者</th>
+                                <th>貸出日</th>
+                                <th>返却予定日</th>
+                                <th>経過日数</th>
+                                <th>状態</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="loan : ${loans}"
+                                th:classappend="${loan.overdueDays != null && loan.overdueDays > 0} ? 'table-danger' : ''">
+                                <td>
+                                    <a th:href="@{/books/{id}(id=${loan.book.id})}" 
+                                       th:text="${loan.book.title}"
+                                       class="text-decoration-none">
+                                        タイトル
+                                    </a>
+                                    <br>
+                                    <small class="text-muted" th:text="${loan.book.author}">著者</small>
+                                </td>
+                                <td>
+                                    <a th:href="@{/patrons/{id}(id=${loan.patron.id})}" 
+                                       th:text="${loan.patron.name}"
+                                       class="text-decoration-none">
+                                        利用者名
+                                    </a>
+                                    <br>
+                                    <small class="text-muted" th:text="${loan.patron.contact}">連絡先</small>
+                                </td>
+                                <td th:text="${#temporals.format(loan.loanDate, 'yyyy-MM-dd')}">
+                                    貸出日
+                                </td>
+                                <td>
+                                    <span th:text="${#temporals.format(loan.dueDate, 'yyyy-MM-dd')}">返却予定日</span>
+                                    <br>
+                                    <small class="text-muted">
+                                        (<span th:text="${#temporals.format(loan.dueDate, 'E', #locale.JAPAN)}">曜日</span>)
+                                    </small>
+                                </td>
+                                <td>
+                                    <span th:with="daysPassed=${T(java.time.temporal.ChronoUnit).DAYS.between(loan.loanDate, T(java.time.LocalDate).now())}"
+                                          th:text="${daysPassed} + '日'">
+                                        経過日数
+                                    </span>
+                                </td>
+                                <td>
+                                    <span th:if="${loan.overdueDays != null && loan.overdueDays > 0}" 
+                                          class="badge bg-danger">
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                        延滞 (<span th:text="${loan.overdueDays}">0</span>日)
+                                    </span>
+                                    <span th:if="${loan.overdueDays == null || loan.overdueDays <= 0}"
+                                          th:with="daysUntilDue=${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), loan.dueDate)}">
+                                        <span th:if="${daysUntilDue <= 3 && daysUntilDue >= 0}" 
+                                              class="badge bg-warning text-dark">
+                                            <i class="bi bi-clock"></i>
+                                            期限間近 (残り<span th:text="${daysUntilDue}">0</span>日)
+                                        </span>
+                                        <span th:if="${daysUntilDue > 3}" 
+                                              class="badge bg-success">
+                                            <i class="bi bi-check-circle"></i>
+                                            期限内
+                                        </span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <form th:action="@{/loans/{id}/return(id=${loan.book.id})}" 
+                                          method="post" 
+                                          style="display: inline;"
+                                          onsubmit="return confirm('この蔵書を返却しますか？');">
+                                        <button type="submit" 
+                                                class="btn btn-sm btn-success"
+                                                title="返却">
+                                            <i class="bi bi-arrow-return-left"></i> 返却
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 延滞に関する注意 -->
+        <div th:if="${!#lists.isEmpty(loans.?[overdueDays != null && overdueDays > 0])}" 
+             class="alert alert-danger mt-4">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <strong>延滞中の蔵書があります</strong>
+            <p class="mb-0 mt-2">
+                赤色で表示されている行は返却予定日を過ぎています。利用者に連絡して返却を促してください。
+            </p>
+        </div>
+        
+        <!-- クイックリンク -->
+        <div class="mt-4">
+            <a th:href="@{/loans}" class="btn btn-outline-secondary">
+                <i class="bi bi-clock-history"></i> 貸出履歴を見る
+            </a>
+            <a th:href="@{/statistics}" class="btn btn-outline-info">
+                <i class="bi bi-bar-chart"></i> 統計を見る
+            </a>
+        </div>
+    </div>
+</body>
+</html>

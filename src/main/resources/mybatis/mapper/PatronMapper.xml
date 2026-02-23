@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.library.management.mapper.PatronMapper">
+
+    <!-- Result Map for Patron -->
+    <resultMap id="PatronResultMap" type="com.library.management.model.Patron">
+        <id property="id" column="id" javaType="java.util.UUID" jdbcType="OTHER"/>
+        <result property="name" column="name"/>
+        <result property="contact" column="contact"/>
+        <result property="address" column="address"/>
+        <result property="status" column="status" typeHandler="org.apache.ibatis.type.EnumTypeHandler"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="deactivatedAt" column="deactivated_at"/>
+        <result property="deactivationReason" column="deactivation_reason"/>
+    </resultMap>
+
+    <!-- Insert Patron -->
+    <insert id="insert" parameterType="com.library.management.model.Patron">
+        INSERT INTO patrons (
+            id, name, contact, address, status, 
+            created_at, updated_at, deactivated_at, deactivation_reason
+        ) VALUES (
+            #{id, javaType=java.util.UUID, jdbcType=OTHER},
+            #{name},
+            #{contact},
+            #{address},
+            #{status, typeHandler=org.apache.ibatis.type.EnumTypeHandler},
+            #{createdAt},
+            #{updatedAt},
+            #{deactivatedAt},
+            #{deactivationReason}
+        )
+    </insert>
+
+    <!-- Select by ID -->
+    <select id="selectById" resultMap="PatronResultMap">
+        SELECT * FROM patrons WHERE id = #{id, javaType=java.util.UUID, jdbcType=OTHER}
+    </select>
+
+    <!-- Select All -->
+    <select id="selectAll" resultMap="PatronResultMap">
+        SELECT * FROM patrons ORDER BY name
+    </select>
+
+    <!-- Update Patron -->
+    <update id="update" parameterType="com.library.management.model.Patron">
+        UPDATE patrons SET
+            name = #{name},
+            contact = #{contact},
+            address = #{address},
+            status = #{status, typeHandler=org.apache.ibatis.type.EnumTypeHandler},
+            updated_at = #{updatedAt},
+            deactivated_at = #{deactivatedAt},
+            deactivation_reason = #{deactivationReason}
+        WHERE id = #{id, javaType=java.util.UUID, jdbcType=OTHER}
+    </update>
+
+    <!-- Select by Name Like -->
+    <select id="selectByNameLike" resultMap="PatronResultMap">
+        SELECT * FROM patrons 
+        WHERE LOWER(name) LIKE LOWER(CONCAT('%', #{name}, '%'))
+        ORDER BY name
+    </select>
+
+    <!-- Select by Contact -->
+    <select id="selectByContact" resultMap="PatronResultMap">
+        SELECT * FROM patrons WHERE contact = #{contact}
+    </select>
+
+    <!-- Select by Status -->
+    <select id="selectByStatus" resultMap="PatronResultMap">
+        SELECT * FROM patrons 
+        WHERE status = #{status, typeHandler=org.apache.ibatis.type.EnumTypeHandler}
+        ORDER BY name
+    </select>
+
+    <!-- Count by Status -->
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*) FROM patrons 
+        WHERE status = #{status, typeHandler=org.apache.ibatis.type.EnumTypeHandler}
+    </select>
+
+</mapper>

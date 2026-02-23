@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.library.management.mapper.LoanMapper">
+
+    <!-- Result Map for Loan -->
+    <resultMap id="LoanResultMap" type="com.library.management.model.Loan">
+        <id property="id" column="id" javaType="java.util.UUID" jdbcType="OTHER"/>
+        <result property="bookId" column="book_id" javaType="java.util.UUID" jdbcType="OTHER"/>
+        <result property="patronId" column="patron_id" javaType="java.util.UUID" jdbcType="OTHER"/>
+        <result property="loanDate" column="loan_date"/>
+        <result property="dueDate" column="due_date"/>
+        <result property="returnDate" column="return_date"/>
+        <result property="overdueDays" column="overdue_days"/>
+        <result property="status" column="status" typeHandler="org.apache.ibatis.type.EnumTypeHandler"/>
+    </resultMap>
+
+    <!-- Result Map for Loan with Book and Patron details -->
+    <resultMap id="LoanWithDetailsResultMap" type="com.library.management.model.Loan">
+        <id property="id" column="id" javaType="java.util.UUID" jdbcType="OTHER"/>
+        <result property="bookId" column="book_id" javaType="java.util.UUID" jdbcType="OTHER"/>
+        <result property="patronId" column="patron_id" javaType="java.util.UUID" jdbcType="OTHER"/>
+        <result property="loanDate" column="loan_date"/>
+        <result property="dueDate" column="due_date"/>
+        <result property="returnDate" column="return_date"/>
+        <result property="overdueDays" column="overdue_days"/>
+        <result property="status" column="status" typeHandler="org.apache.ibatis.type.EnumTypeHandler"/>
+        
+        <!-- Book association -->
+        <association property="book" javaType="com.library.management.model.Book">
+            <id property="id" column="book_id" javaType="java.util.UUID" jdbcType="OTHER"/>
+            <result property="isbn" column="book_isbn"/>
+            <result property="title" column="book_title"/>
+            <result property="author" column="book_author"/>
+            <result property="publisher" column="book_publisher"/>
+            <result property="publishYear" column="book_publish_year"/>
+            <result property="status" column="book_status" typeHandler="org.apache.ibatis.type.EnumTypeHandler"/>
+            <result property="createdAt" column="book_created_at"/>
+            <result property="updatedAt" column="book_updated_at"/>
+            <result property="decommissionedAt" column="book_decommissioned_at"/>
+            <result property="decommissionReason" column="book_decommission_reason"/>
+        </association>
+        
+        <!-- Patron association -->
+        <association property="patron" javaType="com.library.management.model.Patron">
+            <id property="id" column="patron_id" javaType="java.util.UUID" jdbcType="OTHER"/>
+            <result property="name" column="patron_name"/>
+            <result property="contact" column="patron_contact"/>
+            <result property="address" column="patron_address"/>
+            <result property="status" column="patron_status" typeHandler="org.apache.ibatis.type.EnumTypeHandler"/>
+            <result property="createdAt" column="patron_created_at"/>
+            <result property="updatedAt" column="patron_updated_at"/>
+            <result property="deactivatedAt" column="patron_deactivated_at"/>
+            <result property="deactivationReason" column="patron_deactivation_reason"/>
+        </association>
+    </resultMap>
+
+    <!-- Insert Loan -->
+    <insert id="insert" parameterType="com.library.management.model.Loan">
+        INSERT INTO loans (
+            id, book_id, patron_id, loan_date, due_date, 
+            return_date, overdue_days, status
+        ) VALUES (
+            #{id, javaType=java.util.UUID, jdbcType=OTHER},
+            #{bookId, javaType=java.util.UUID, jdbcType=OTHER},
+            #{patronId, javaType=java.util.UUID, jdbcType=OTHER},
+            #{loanDate},
+            #{dueDate},
+            #{returnDate},
+            #{overdueDays},
+            #{status, typeHandler=org.apache.ibatis.type.EnumTypeHandler}
+        )
+    </insert>
+
+    <!-- Select by ID -->
+    <select id="selectById" resultMap="LoanResultMap">
+        SELECT * FROM loans WHERE id = #{id, javaType=java.util.UUID, jdbcType=OTHER}
+    </select>
+
+    <!-- Update Loan -->
+    <update id="update" parameterType="com.library.management.model.Loan">
+        UPDATE loans SET
+            book_id = #{bookId, javaType=java.util.UUID, jdbcType=OTHER},
+            patron_id = #{patronId, javaType=java.util.UUID, jdbcType=OTHER},
+            loan_date = #{loanDate},
+            due_date = #{dueDate},
+            return_date = #{returnDate},
+            overdue_days = #{overdueDays},
+            status = #{status, typeHandler=org.apache.ibatis.type.EnumTypeHandler}
+        WHERE id = #{id, javaType=java.util.UUID, jdbcType=OTHER}
+    </update>
+
+    <!-- Select by Book ID -->
+    <select id="selectByBookId" resultMap="LoanResultMap">
+        SELECT * FROM loans 
+        WHERE book_id = #{bookId, javaType=java.util.UUID, jdbcType=OTHER}
+        ORDER BY loan_date DESC
+    </select>
+
+    <!-- Select by Patron ID -->
+    <select id="selectByPatronId" resultMap="LoanResultMap">
+        SELECT * FROM loans 
+        WHERE patron_id = #{patronId, javaType=java.util.UUID, jdbcType=OTHER}
+        ORDER BY loan_date DESC
+    </select>
+
+    <!-- Select by Status -->
+    <select id="selectByStatus" resultMap="LoanResultMap">
+        SELECT * FROM loans 
+        WHERE status = #{status, typeHandler=org.apache.ibatis.type.EnumTypeHandler}
+        ORDER BY due_date ASC
+    </select>
+
+    <!-- Select by Patron ID and Status -->
+    <select id="selectByPatronIdAndStatus" resultMap="LoanResultMap">
+        SELECT * FROM loans 
+        WHERE patron_id = #{patronId, javaType=java.util.UUID, jdbcType=OTHER}
+          AND status = #{status, typeHandler=org.apache.ibatis.type.EnumTypeHandler}
+        ORDER BY loan_date DESC
+    </select>
+
+    <!-- Select by ID with Details -->
+    <select id="selectByIdWithDetails" resultMap="LoanWithDetailsResultMap">
+        SELECT 
+            l.*,
+            b.id as book_id, b.isbn as book_isbn, b.title as book_title, 
+            b.author as book_author, b.publisher as book_publisher, 
+            b.publish_year as book_publish_year, b.status as book_status,
+            b.created_at as book_created_at, b.updated_at as book_updated_at,
+            b.decommissioned_at as book_decommissioned_at, b.decommission_reason as book_decommission_reason,
+            p.id as patron_id, p.name as patron_name, p.contact as patron_contact, 
+            p.address as patron_address, p.status as patron_status,
+            p.created_at as patron_created_at, p.updated_at as patron_updated_at,
+            p.deactivated_at as patron_deactivated_at, p.deactivation_reason as patron_deactivation_reason
+        FROM loans l
+        JOIN books b ON l.book_id = b.id
+        JOIN patrons p ON l.patron_id = p.id
+        WHERE l.id = #{id, javaType=java.util.UUID, jdbcType=OTHER}
+    </select>
+
+    <!-- Select by Status with Details -->
+    <select id="selectByStatusWithDetails" resultMap="LoanWithDetailsResultMap">
+        SELECT 
+            l.*,
+            b.id as book_id, b.isbn as book_isbn, b.title as book_title, 
+            b.author as book_author, b.publisher as book_publisher, 
+            b.publish_year as book_publish_year, b.status as book_status,
+            b.created_at as book_created_at, b.updated_at as book_updated_at,
+            b.decommissioned_at as book_decommissioned_at, b.decommission_reason as book_decommission_reason,
+            p.id as patron_id, p.name as patron_name, p.contact as patron_contact, 
+            p.address as patron_address, p.status as patron_status,
+            p.created_at as patron_created_at, p.updated_at as patron_updated_at,
+            p.deactivated_at as patron_deactivated_at, p.deactivation_reason as patron_deactivation_reason
+        FROM loans l
+        JOIN books b ON l.book_id = b.id
+        JOIN patrons p ON l.patron_id = p.id
+        WHERE l.status = #{status, typeHandler=org.apache.ibatis.type.EnumTypeHandler}
+        ORDER BY l.due_date ASC
+    </select>
+
+    <!-- Select by Patron ID with Details -->
+    <select id="selectByPatronIdWithDetails" resultMap="LoanWithDetailsResultMap">
+        SELECT 
+            l.*,
+            b.id as book_id, b.isbn as book_isbn, b.title as book_title, 
+            b.author as book_author, b.publisher as book_publisher, 
+            b.publish_year as book_publish_year, b.status as book_status,
+            b.created_at as book_created_at, b.updated_at as book_updated_at,
+            b.decommissioned_at as book_decommissioned_at, b.decommission_reason as book_decommission_reason,
+            p.id as patron_id, p.name as patron_name, p.contact as patron_contact, 
+            p.address as patron_address, p.status as patron_status,
+            p.created_at as patron_created_at, p.updated_at as patron_updated_at,
+            p.deactivated_at as patron_deactivated_at, p.deactivation_reason as patron_deactivation_reason
+        FROM loans l
+        JOIN books b ON l.book_id = b.id
+        JOIN patrons p ON l.patron_id = p.id
+        WHERE l.patron_id = #{patronId, javaType=java.util.UUID, jdbcType=OTHER}
+        ORDER BY l.loan_date DESC
+    </select>
+
+    <!-- Count by Patron ID and Status -->
+    <select id="countByPatronIdAndStatus" resultType="long">
+        SELECT COUNT(*) FROM loans 
+        WHERE patron_id = #{patronId, javaType=java.util.UUID, jdbcType=OTHER}
+          AND status = #{status, typeHandler=org.apache.ibatis.type.EnumTypeHandler}
+    </select>
+
+    <!-- Count by Status -->
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*) FROM loans 
+        WHERE status = #{status, typeHandler=org.apache.ibatis.type.EnumTypeHandler}
+    </select>
+
+    <!-- Select Overdue Loans -->
+    <select id="selectOverdueLoans" resultMap="LoanWithDetailsResultMap">
+        SELECT 
+            l.*,
+            b.id as book_id, b.isbn as book_isbn, b.title as book_title, 
+            b.author as book_author, b.publisher as book_publisher, 
+            b.publish_year as book_publish_year, b.status as book_status,
+            b.created_at as book_created_at, b.updated_at as book_updated_at,
+            b.decommissioned_at as book_decommissioned_at, b.decommission_reason as book_decommission_reason,
+            p.id as patron_id, p.name as patron_name, p.contact as patron_contact, 
+            p.address as patron_address, p.status as patron_status,
+            p.created_at as patron_created_at, p.updated_at as patron_updated_at,
+            p.deactivated_at as patron_deactivated_at, p.deactivation_reason as patron_deactivation_reason
+        FROM loans l
+        JOIN books b ON l.book_id = b.id
+        JOIN patrons p ON l.patron_id = p.id
+        WHERE l.status = 'ACTIVE' AND l.due_date &lt; #{date}
+        ORDER BY l.due_date ASC
+    </select>
+
+    <!-- Count Overdue Loans -->
+    <select id="countOverdueLoans" resultType="long">
+        SELECT COUNT(*) FROM loans 
+        WHERE status = 'ACTIVE' AND due_date &lt; #{date}
+    </select>
+
+    <!-- Select Loans by Date Range -->
+    <select id="selectLoansByDateRange" resultMap="LoanResultMap">
+        SELECT * FROM loans 
+        WHERE loan_date BETWEEN #{startDate} AND #{endDate}
+        ORDER BY loan_date DESC
+    </select>
+
+    <!-- Select Returns by Date Range -->
+    <select id="selectReturnsByDateRange" resultMap="LoanResultMap">
+        SELECT * FROM loans 
+        WHERE return_date BETWEEN #{startDate} AND #{endDate}
+          AND status = 'RETURNED'
+        ORDER BY return_date DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <!-- Pagination Fragment -->
+    <nav th:fragment="pagination(page, totalPages, url)" th:if="${totalPages > 1}" aria-label="ページネーション">
+        <ul class="pagination justify-content-center">
+            <!-- Previous Button -->
+            <li class="page-item" th:classappend="${page == 0} ? 'disabled'">
+                <a class="page-link" th:href="${page > 0} ? @{${url}(page=${page - 1})} : '#'" aria-label="前へ">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            
+            <!-- First Page -->
+            <li class="page-item" th:if="${page > 2}">
+                <a class="page-link" th:href="@{${url}(page=0)}">1</a>
+            </li>
+            <li class="page-item disabled" th:if="${page > 3}">
+                <span class="page-link">...</span>
+            </li>
+            
+            <!-- Page Numbers (show current page and 2 pages before/after) -->
+            <li class="page-item" 
+                th:each="i : ${#numbers.sequence(page > 1 ? page - 1 : 0, page < totalPages - 2 ? page + 1 : totalPages - 1)}"
+                th:classappend="${i == page} ? 'active'">
+                <a class="page-link" th:href="@{${url}(page=${i})}" th:text="${i + 1}">1</a>
+            </li>
+            
+            <!-- Last Page -->
+            <li class="page-item disabled" th:if="${page < totalPages - 4}">
+                <span class="page-link">...</span>
+            </li>
+            <li class="page-item" th:if="${page < totalPages - 3}">
+                <a class="page-link" th:href="@{${url}(page=${totalPages - 1})}" th:text="${totalPages}">10</a>
+            </li>
+            
+            <!-- Next Button -->
+            <li class="page-item" th:classappend="${page >= totalPages - 1} ? 'disabled'">
+                <a class="page-link" th:href="${page < totalPages - 1} ? @{${url}(page=${page + 1})} : '#'" aria-label="次へ">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        </ul>
+        
+        <!-- Page Info -->
+        <div class="text-center text-muted small">
+            <span th:text="${page + 1}">1</span> / <span th:text="${totalPages}">10</span> ページ
+        </div>
+    </nav>
+</body>
+</html>

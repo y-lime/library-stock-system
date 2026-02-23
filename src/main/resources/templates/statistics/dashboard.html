@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>統計ダッシュボード</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-graph-up"></i> 統計ダッシュボード</h2>
+            <span class="text-muted" th:if="${generatedAt}">
+                <i class="bi bi-clock"></i> 更新日時: <span th:text="${generatedAt}">2024-01-01</span>
+            </span>
+        </div>
+        
+        <!-- 蔵書統計 -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-book"></i> 蔵書統計</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon text-primary">
+                                <i class="bi bi-collection"></i>
+                            </div>
+                            <h3 class="stat-value" th:text="${bookStatistics?.totalCount ?: 0}">0</h3>
+                            <p class="stat-label text-muted">総蔵書数</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon text-success">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+                            <h3 class="stat-value text-success" th:text="${bookStatistics?.availableCount ?: 0}">0</h3>
+                            <p class="stat-label text-muted">利用可能</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon text-warning">
+                                <i class="bi bi-arrow-right-circle"></i>
+                            </div>
+                            <h3 class="stat-value text-warning" th:text="${bookStatistics?.loanedCount ?: 0}">0</h3>
+                            <p class="stat-label text-muted">貸出中</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon text-danger">
+                                <i class="bi bi-x-circle"></i>
+                            </div>
+                            <h3 class="stat-value text-danger" th:text="${bookStatistics?.decommissionedCount ?: 0}">0</h3>
+                            <p class="stat-label text-muted">除籍</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 利用者統計 -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-people"></i> 利用者統計</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon text-info">
+                                <i class="bi bi-person-lines-fill"></i>
+                            </div>
+                            <h3 class="stat-value" th:text="${patronStatistics?.totalCount ?: 0}">0</h3>
+                            <p class="stat-label text-muted">総利用者数</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon text-success">
+                                <i class="bi bi-person-check"></i>
+                            </div>
+                            <h3 class="stat-value text-success" th:text="${patronStatistics?.activeCount ?: 0}">0</h3>
+                            <p class="stat-label text-muted">有効利用者</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon text-secondary">
+                                <i class="bi bi-person-x"></i>
+                            </div>
+                            <h3 class="stat-value text-secondary" th:text="${patronStatistics?.inactiveCount ?: 0}">0</h3>
+                            <p class="stat-label text-muted">無効利用者</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 貸出統計 -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-arrow-left-right"></i> 貸出統計</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon text-success">
+                                <i class="bi bi-journal-text"></i>
+                            </div>
+                            <h3 class="stat-value" th:text="${loanStatistics?.totalLoansCount ?: 0}">0</h3>
+                            <p class="stat-label text-muted">総貸出記録数</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon text-warning">
+                                <i class="bi bi-hourglass-split"></i>
+                            </div>
+                            <h3 class="stat-value text-warning" th:text="${loanStatistics?.activeLoansCount ?: 0}">0</h3>
+                            <p class="stat-label text-muted">現在貸出中</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon text-success">
+                                <i class="bi bi-check2-circle"></i>
+                            </div>
+                            <h3 class="stat-value text-success" th:text="${loanStatistics?.returnedLoansCount ?: 0}">0</h3>
+                            <p class="stat-label text-muted">返却済み</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 延滞統計 -->
+        <div class="card mb-4">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> 延滞統計</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-12 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon text-danger">
+                                <i class="bi bi-alarm"></i>
+                            </div>
+                            <h3 class="stat-value text-danger" th:text="${overdueStatistics?.overdueCount ?: 0}">0</h3>
+                            <p class="stat-label text-muted">現在の延滞数</p>
+                            <div th:if="${overdueStatistics?.overdueCount > 0}" class="mt-3">
+                                <a th:href="@{/loans/active}" class="btn btn-outline-danger">
+                                    <i class="bi bi-list-ul"></i> 延滞一覧を確認
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- クイックアクション -->
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-lightning"></i> クイックアクション</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a th:href="@{/books}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-book" style="font-size: 2rem;"></i>
+                            <div class="mt-2">蔵書管理</div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a th:href="@{/patrons}" class="btn btn-outline-info w-100 py-3">
+                            <i class="bi bi-people" style="font-size: 2rem;"></i>
+                            <div class="mt-2">利用者管理</div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a th:href="@{/loans/new}" class="btn btn-outline-success w-100 py-3">
+                            <i class="bi bi-plus-circle" style="font-size: 2rem;"></i>
+                            <div class="mt-2">貸出処理</div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a th:href="@{/loans/active}" class="btn btn-outline-warning w-100 py-3">
+                            <i class="bi bi-list-check" style="font-size: 2rem;"></i>
+                            <div class="mt-2">貸出中一覧</div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

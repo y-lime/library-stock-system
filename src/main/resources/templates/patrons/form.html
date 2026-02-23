@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="${isEdit ? '利用者編集' : '利用者登録'}">利用者登録</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="mb-4">
+            <h2>
+                <i class="bi bi-person"></i> 
+                <span th:text="${isEdit ? '利用者編集' : '利用者登録'}">利用者登録</span>
+            </h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/patrons}">利用者一覧</a></li>
+                    <li class="breadcrumb-item active" aria-current="page" 
+                        th:text="${isEdit ? '編集' : '新規登録'}">新規登録</li>
+                </ol>
+            </nav>
+        </div>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="${isEdit ? '/patrons/' + patron.id : '/patrons'}" 
+                              th:object="${patron}" 
+                              method="post">
+                            
+                            <!-- フォームバリデーションエラー -->
+                            <div th:replace="~{fragments/alert :: form-errors}"></div>
+                            
+                            <!-- 氏名（必須） -->
+                            <div class="mb-3">
+                                <label for="name" class="form-label">
+                                    氏名 <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" 
+                                       id="name" 
+                                       th:field="*{name}" 
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''"
+                                       placeholder="利用者の氏名を入力"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}">
+                                    <span th:errors="*{name}">氏名エラー</span>
+                                </div>
+                            </div>
+                            
+                            <!-- 連絡先（必須） -->
+                            <div class="mb-3">
+                                <label for="contact" class="form-label">
+                                    連絡先 <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" 
+                                       id="contact" 
+                                       th:field="*{contact}" 
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('contact')} ? 'is-invalid' : ''"
+                                       placeholder="電話番号またはメールアドレスを入力"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('contact')}">
+                                    <span th:errors="*{contact}">連絡先エラー</span>
+                                </div>
+                                <div class="form-text">
+                                    連絡先は一意である必要があります
+                                </div>
+                            </div>
+                            
+                            <!-- 住所 -->
+                            <div class="mb-3">
+                                <label for="address" class="form-label">住所</label>
+                                <textarea id="address" 
+                                          th:field="*{address}" 
+                                          class="form-control"
+                                          th:classappend="${#fields.hasErrors('address')} ? 'is-invalid' : ''"
+                                          rows="3"
+                                          placeholder="住所を入力（オプション）"></textarea>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('address')}">
+                                    <span th:errors="*{address}">住所エラー</span>
+                                </div>
+                            </div>
+                            
+                            <!-- 状態（編集時のみ表示、読み取り専用） -->
+                            <div class="mb-3" th:if="${isEdit && patron.status != null}">
+                                <label class="form-label">現在の状態</label>
+                                <div>
+                                    <span th:if="${patron.status.name() == 'ACTIVE'}" 
+                                          class="badge bg-success fs-6">有効</span>
+                                    <span th:if="${patron.status.name() == 'INACTIVE'}" 
+                                          class="badge bg-secondary fs-6">無効</span>
+                                </div>
+                                <div class="form-text">
+                                    状態は無効化処理によって変更されます
+                                </div>
+                            </div>
+                            
+                            <!-- ボタン -->
+                            <div class="d-flex justify-content-between mt-4">
+                                <a th:href="@{/patrons}" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-left"></i> キャンセル
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i> 
+                                    <span th:text="${isEdit ? '更新' : '登録'}">登録</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- 必須項目の説明 -->
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-info-circle"></i>
+                    <span class="text-danger">*</span> は必須項目です
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

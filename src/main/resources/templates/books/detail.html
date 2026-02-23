@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>蔵書詳細</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="mb-4">
+            <h2><i class="bi bi-book"></i> 蔵書詳細</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/books}">蔵書一覧</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">詳細</li>
+                </ol>
+            </nav>
+        </div>
+        
+        <div class="row">
+            <!-- 蔵書情報 -->
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <i class="bi bi-info-circle"></i> 蔵書情報
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tbody>
+                                <tr>
+                                    <th class="text-muted" style="width: 150px;">蔵書ID</th>
+                                    <td>
+                                        <code th:text="${book.id}">UUID</code>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">タイトル</th>
+                                    <td>
+                                        <strong th:text="${book.title}" class="fs-5">タイトル</strong>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">著者</th>
+                                    <td th:text="${book.author}">著者</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">ISBN</th>
+                                    <td th:text="${book.isbn ?: '-'}">ISBN</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">出版社</th>
+                                    <td th:text="${book.publisher ?: '-'}">出版社</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">出版年</th>
+                                    <td th:text="${book.publishYear ?: '-'}">出版年</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">状態</th>
+                                    <td>
+                                        <span th:if="${book.status.name() == 'AVAILABLE'}" 
+                                              class="badge bg-success fs-6">利用可能</span>
+                                        <span th:if="${book.status.name() == 'LOANED'}" 
+                                              class="badge bg-warning text-dark fs-6">貸出中</span>
+                                        <span th:if="${book.status.name() == 'DECOMMISSIONED'}" 
+                                              class="badge bg-danger fs-6">除籍</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">登録日時</th>
+                                    <td th:text="${#temporals.format(book.createdAt, 'yyyy年MM月dd日 HH:mm')}">
+                                        登録日時
+                                    </td>
+                                </tr>
+                                <tr th:if="${book.updatedAt}">
+                                    <th class="text-muted">更新日時</th>
+                                    <td th:text="${#temporals.format(book.updatedAt, 'yyyy年MM月dd日 HH:mm')}">
+                                        更新日時
+                                    </td>
+                                </tr>
+                                <tr th:if="${book.decommissionedAt}">
+                                    <th class="text-muted">除籍日時</th>
+                                    <td th:text="${#temporals.format(book.decommissionedAt, 'yyyy年MM月dd日 HH:mm')}">
+                                        除籍日時
+                                    </td>
+                                </tr>
+                                <tr th:if="${book.decommissionReason}">
+                                    <th class="text-muted">除籍理由</th>
+                                    <td th:text="${book.decommissionReason}">除籍理由</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- 操作ボタン -->
+                <div class="d-flex justify-content-between">
+                    <a th:href="@{/books}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> 一覧に戻る
+                    </a>
+                    <div>
+                        <a th:href="@{/books/{id}/edit(id=${book.id})}" 
+                           class="btn btn-primary"
+                           th:if="${book.status.name() != 'DECOMMISSIONED'}">
+                            <i class="bi bi-pencil"></i> 編集
+                        </a>
+                        <button type="button" 
+                                class="btn btn-danger"
+                                th:if="${book.status.name() == 'AVAILABLE'}"
+                                data-bs-toggle="modal" 
+                                data-bs-target="#decommissionModal">
+                            <i class="bi bi-trash"></i> 除籍
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 在庫集計（ISBNがある場合のみ表示） -->
+            <div class="col-lg-4" th:if="${inventorySummary}">
+                <div class="card border-info">
+                    <div class="card-header bg-info text-white">
+                        <i class="bi bi-bar-chart"></i> 在庫集計（同一ISBN）
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3 text-center">
+                            <h6 class="text-muted">総冊数</h6>
+                            <h2 th:text="${inventorySummary.total_count}">0</h2>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-success">
+                                <i class="bi bi-check-circle"></i> 利用可能
+                            </span>
+                            <strong th:text="${inventorySummary.available_count}" class="text-success">0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-warning">
+                                <i class="bi bi-arrow-right-circle"></i> 貸出中
+                            </span>
+                            <strong th:text="${inventorySummary.loaned_count}" class="text-warning">0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-danger">
+                                <i class="bi bi-x-circle"></i> 除籍
+                            </span>
+                            <strong th:text="${inventorySummary.decommissioned_count}" class="text-danger">0</strong>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-info-circle"></i>
+                    同じISBNを持つ書籍の在庫状況を表示しています
+                </div>
+            </div>
+        </div>
+        
+        <!-- 除籍確認モーダル -->
+        <div class="modal fade" id="decommissionModal" tabindex="-1" aria-labelledby="decommissionModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title" id="decommissionModalLabel">
+                            <i class="bi bi-exclamation-triangle"></i> 除籍確認
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form th:action="@{/books/{id}/decommission(id=${book.id})}" method="post">
+                        <div class="modal-body">
+                            <p>この蔵書を除籍しますか？</p>
+                            <p class="text-muted">
+                                <strong th:text="${book.title}">タイトル</strong>
+                            </p>
+                            <div class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                除籍後は通常の検索結果に表示されなくなります
+                            </div>
+                            <div class="mb-3">
+                                <label for="reason" class="form-label">除籍理由（オプション）</label>
+                                <textarea id="reason" 
+                                          name="reason" 
+                                          class="form-control" 
+                                          rows="3"
+                                          placeholder="除籍理由を入力してください"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                キャンセル
+                            </button>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> 除籍する
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

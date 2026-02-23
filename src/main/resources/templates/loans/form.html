@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>貸出処理</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="mb-4">
+            <h2><i class="bi bi-arrow-right-circle"></i> 貸出処理</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/loans}">貸出管理</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">貸出処理</li>
+                </ol>
+            </nav>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <i class="bi bi-plus-circle"></i> 貸出情報入力
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/loans}" method="post">
+                            <!-- 蔵書選択 -->
+                            <div class="mb-4">
+                                <label for="bookId" class="form-label">
+                                    <i class="bi bi-book"></i> 蔵書 <span class="text-danger">*</span>
+                                </label>
+                                <select id="bookId" 
+                                        name="bookId" 
+                                        class="form-select" 
+                                        required
+                                        onchange="updateBookInfo()">
+                                    <option value="">-- 蔵書を選択してください --</option>
+                                    <option th:each="book : ${books}" 
+                                            th:value="${book.id}"
+                                            th:text="${book.title + ' / ' + book.author + ' (' + book.status.name() + ')'}"
+                                            th:selected="${selectedBook != null && selectedBook.id == book.id}"
+                                            th:disabled="${book.status.name() != 'AVAILABLE'}"
+                                            th:data-status="${book.status.name()}"
+                                            th:data-isbn="${book.isbn}"
+                                            th:data-publisher="${book.publisher}">
+                                        蔵書
+                                    </option>
+                                </select>
+                                <div class="form-text">
+                                    利用可能な蔵書のみ選択できます
+                                </div>
+                                
+                                <!-- 選択された蔵書の詳細情報 -->
+                                <div th:if="${selectedBook}" class="alert alert-info mt-3">
+                                    <h6 class="alert-heading">
+                                        <i class="bi bi-info-circle"></i> 選択された蔵書
+                                    </h6>
+                                    <p class="mb-1"><strong>タイトル:</strong> <span th:text="${selectedBook.title}">タイトル</span></p>
+                                    <p class="mb-1"><strong>著者:</strong> <span th:text="${selectedBook.author}">著者</span></p>
+                                    <p class="mb-1" th:if="${selectedBook.isbn}">
+                                        <strong>ISBN:</strong> <span th:text="${selectedBook.isbn}">ISBN</span>
+                                    </p>
+                                    <p class="mb-0">
+                                        <strong>状態:</strong> 
+                                        <span class="badge bg-success">利用可能</span>
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- 利用者選択 -->
+                            <div class="mb-4">
+                                <label for="patronId" class="form-label">
+                                    <i class="bi bi-person"></i> 利用者 <span class="text-danger">*</span>
+                                </label>
+                                <select id="patronId" 
+                                        name="patronId" 
+                                        class="form-select" 
+                                        required
+                                        onchange="updatePatronInfo()">
+                                    <option value="">-- 利用者を選択してください --</option>
+                                    <option th:each="patron : ${patrons}" 
+                                            th:value="${patron.id}"
+                                            th:text="${patron.name + ' (' + patron.contact + ') - ' + patron.status.name()}"
+                                            th:selected="${selectedPatron != null && selectedPatron.id == patron.id}"
+                                            th:disabled="${patron.status.name() != 'ACTIVE'}"
+                                            th:data-status="${patron.status.name()}"
+                                            th:data-contact="${patron.contact}">
+                                        利用者
+                                    </option>
+                                </select>
+                                <div class="form-text">
+                                    有効な利用者のみ選択できます
+                                </div>
+                                
+                                <!-- 選択された利用者の詳細情報 -->
+                                <div th:if="${selectedPatron}" class="alert alert-info mt-3">
+                                    <h6 class="alert-heading">
+                                        <i class="bi bi-info-circle"></i> 選択された利用者
+                                    </h6>
+                                    <p class="mb-1"><strong>氏名:</strong> <span th:text="${selectedPatron.name}">氏名</span></p>
+                                    <p class="mb-1"><strong>連絡先:</strong> <span th:text="${selectedPatron.contact}">連絡先</span></p>
+                                    <p class="mb-0">
+                                        <strong>状態:</strong> 
+                                        <span class="badge bg-success">有効</span>
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- 注意事項 -->
+                            <div class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                <strong>注意事項</strong>
+                                <ul class="mb-0 mt-2">
+                                    <li>貸出処理を実行すると、蔵書の状態が「貸出中」に変更されます</li>
+                                    <li>返却予定日はシステム設定の貸出期間に基づいて自動計算されます</li>
+                                    <li>利用者が最大貸出数に達している場合は貸出できません</li>
+                                </ul>
+                            </div>
+                            
+                            <!-- ボタン -->
+                            <div class="d-flex justify-content-between">
+                                <a th:href="@{/loans/active}" class="btn btn-secondary">
+                                    <i class="bi bi-x-circle"></i> キャンセル
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i> 貸出処理を実行
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- サイドバー -->
+            <div class="col-lg-4">
+                <div class="card border-info mb-3">
+                    <div class="card-header bg-info text-white">
+                        <i class="bi bi-info-circle"></i> 貸出処理について
+                    </div>
+                    <div class="card-body">
+                        <h6>貸出の流れ</h6>
+                        <ol class="small">
+                            <li>利用可能な蔵書を選択</li>
+                            <li>有効な利用者を選択</li>
+                            <li>貸出処理を実行</li>
+                            <li>返却予定日が自動設定されます</li>
+                        </ol>
+                        
+                        <hr>
+                        
+                        <h6>貸出できない場合</h6>
+                        <ul class="small mb-0">
+                            <li>蔵書が既に貸出中</li>
+                            <li>蔵書が除籍済み</li>
+                            <li>利用者が無効</li>
+                            <li>利用者が最大貸出数に達している</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="card border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <i class="bi bi-link-45deg"></i> クイックリンク
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a th:href="@{/loans/active}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-list-ul"></i> 貸出中一覧
+                            </a>
+                            <a th:href="@{/loans}" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-clock-history"></i> 貸出履歴
+                            </a>
+                            <a th:href="@{/books}" class="btn btn-outline-info btn-sm">
+                                <i class="bi bi-book"></i> 蔵書一覧
+                            </a>
+                            <a th:href="@{/patrons}" class="btn btn-outline-info btn-sm">
+                                <i class="bi bi-people"></i> 利用者一覧
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <th:block layout:fragment="extra-scripts">
+        <script>
+            // 蔵書選択時の情報更新（将来の拡張用）
+            function updateBookInfo() {
+                // 必要に応じて実装
+            }
+            
+            // 利用者選択時の情報更新（将来の拡張用）
+            function updatePatronInfo() {
+                // 必要に応じて実装
+            }
+        </script>
+    </th:block>
+</body>
+</html>

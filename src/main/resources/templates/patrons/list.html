@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>利用者一覧</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-people"></i> 利用者一覧</h2>
+            <a th:href="@{/patrons/new}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> 新規登録
+            </a>
+        </div>
+        
+        <!-- 検索フォーム -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form th:action="@{/patrons}" method="get" class="row g-3">
+                    <div class="col-md-3">
+                        <label for="searchType" class="form-label">検索タイプ</label>
+                        <select id="searchType" name="searchType" class="form-select">
+                            <option value="name" th:selected="${searchType == 'name'}">氏名</option>
+                            <option value="contact" th:selected="${searchType == 'contact'}">連絡先</option>
+                        </select>
+                    </div>
+                    <div class="col-md-7">
+                        <label for="searchQuery" class="form-label">検索キーワード</label>
+                        <input type="text" id="searchQuery" name="searchQuery" 
+                               class="form-control" 
+                               th:value="${searchQuery}"
+                               placeholder="検索キーワードを入力">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> 検索
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 検索結果 -->
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-list-ul"></i> 検索結果
+                <span class="badge bg-secondary ms-2" th:text="${#lists.size(patrons)}">0</span> 件
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(patrons)}" class="text-center text-muted py-5">
+                    <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                    <p class="mt-3">利用者が見つかりませんでした</p>
+                </div>
+                
+                <div th:if="${!#lists.isEmpty(patrons)}" class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>氏名</th>
+                                <th>連絡先</th>
+                                <th>住所</th>
+                                <th>状態</th>
+                                <th>登録日</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="patron : ${patrons}">
+                                <td>
+                                    <a th:href="@{/patrons/{id}(id=${patron.id})}" 
+                                       th:text="${patron.name}"
+                                       class="text-decoration-none">
+                                        氏名
+                                    </a>
+                                </td>
+                                <td th:text="${patron.contact}">連絡先</td>
+                                <td th:text="${patron.address ?: '-'}">住所</td>
+                                <td>
+                                    <span th:if="${patron.status.name() == 'ACTIVE'}" 
+                                          class="badge bg-success">有効</span>
+                                    <span th:if="${patron.status.name() == 'INACTIVE'}" 
+                                          class="badge bg-secondary">無効</span>
+                                </td>
+                                <td th:text="${#temporals.format(patron.createdAt, 'yyyy-MM-dd')}">
+                                    登録日
+                                </td>
+                                <td>
+                                    <a th:href="@{/patrons/{id}(id=${patron.id})}" 
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="詳細">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a th:href="@{/patrons/{id}/edit(id=${patron.id})}" 
+                                       class="btn btn-sm btn-outline-secondary"
+                                       th:if="${patron.status.name() == 'ACTIVE'}"
+                                       title="編集">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a th:href="@{/patrons/{id}/loans(id=${patron.id})}" 
+                                       class="btn btn-sm btn-outline-info"
+                                       title="貸出状況">
+                                        <i class="bi bi-book"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

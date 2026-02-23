@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.library.management.mapper.BookMapper">
+
+    <!-- Result Map for Book -->
+    <resultMap id="BookResultMap" type="com.library.management.model.Book">
+        <id property="id" column="id" javaType="java.util.UUID" jdbcType="OTHER" typeHandler="com.library.management.config.UUIDTypeHandler"/>
+        <result property="isbn" column="isbn"/>
+        <result property="title" column="title"/>
+        <result property="author" column="author"/>
+        <result property="publisher" column="publisher"/>
+        <result property="publishYear" column="publish_year"/>
+        <result property="status" column="status" typeHandler="org.apache.ibatis.type.EnumTypeHandler"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="decommissionedAt" column="decommissioned_at"/>
+        <result property="decommissionReason" column="decommission_reason"/>
+    </resultMap>
+
+    <!-- Insert Book -->
+    <insert id="insert" parameterType="com.library.management.model.Book">
+        INSERT INTO books (
+            id, isbn, title, author, publisher, publish_year, 
+            status, created_at, updated_at, decommissioned_at, decommission_reason
+        ) VALUES (
+            #{id, javaType=java.util.UUID, jdbcType=OTHER, typeHandler=com.library.management.config.UUIDTypeHandler},
+            #{isbn},
+            #{title},
+            #{author},
+            #{publisher},
+            #{publishYear},
+            #{status, typeHandler=org.apache.ibatis.type.EnumTypeHandler},
+            #{createdAt},
+            #{updatedAt},
+            #{decommissionedAt},
+            #{decommissionReason}
+        )
+    </insert>
+
+    <!-- Select by ID -->
+    <select id="selectById" resultMap="BookResultMap">
+        SELECT * FROM books WHERE id = #{id, javaType=java.util.UUID, jdbcType=OTHER, typeHandler=com.library.management.config.UUIDTypeHandler}
+    </select>
+
+    <!-- Select All -->
+    <select id="selectAll" resultMap="BookResultMap">
+        SELECT * FROM books ORDER BY title
+    </select>
+
+    <!-- Update Book -->
+    <update id="update" parameterType="com.library.management.model.Book">
+        UPDATE books SET
+            isbn = #{isbn},
+            title = #{title},
+            author = #{author},
+            publisher = #{publisher},
+            publish_year = #{publishYear},
+            status = #{status, typeHandler=org.apache.ibatis.type.EnumTypeHandler},
+            updated_at = #{updatedAt},
+            decommissioned_at = #{decommissionedAt},
+            decommission_reason = #{decommissionReason}
+        WHERE id = #{id, javaType=java.util.UUID, jdbcType=OTHER, typeHandler=com.library.management.config.UUIDTypeHandler}
+    </update>
+
+    <!-- Delete Book -->
+    <delete id="delete">
+        DELETE FROM books WHERE id = #{id, javaType=java.util.UUID, jdbcType=OTHER, typeHandler=com.library.management.config.UUIDTypeHandler}
+    </delete>
+
+    <!-- Select by ISBN -->
+    <select id="selectByIsbn" resultMap="BookResultMap">
+        SELECT * FROM books 
+        WHERE isbn = #{isbn}
+        ORDER BY title
+    </select>
+
+    <!-- Select by Title Like -->
+    <select id="selectByTitleLike" resultMap="BookResultMap">
+        SELECT * FROM books 
+        WHERE LOWER(title) LIKE LOWER(CONCAT('%', #{title}, '%'))
+        ORDER BY title
+    </select>
+
+    <!-- Select by Author Like -->
+    <select id="selectByAuthorLike" resultMap="BookResultMap">
+        SELECT * FROM books 
+        WHERE LOWER(author) LIKE LOWER(CONCAT('%', #{author}, '%'))
+        ORDER BY title
+    </select>
+
+    <!-- Select by Status -->
+    <select id="selectByStatus" resultMap="BookResultMap">
+        SELECT * FROM books 
+        WHERE status = #{status, typeHandler=org.apache.ibatis.type.EnumTypeHandler}
+        ORDER BY title
+    </select>
+
+    <!-- Select by Status Not -->
+    <select id="selectByStatusNot" resultMap="BookResultMap">
+        SELECT * FROM books 
+        WHERE status != #{status, typeHandler=org.apache.ibatis.type.EnumTypeHandler}
+        ORDER BY title
+    </select>
+
+    <!-- Select Inventory Summary by ISBN -->
+    <select id="selectInventorySummaryByIsbn" resultType="map">
+        SELECT 
+            COUNT(*) as total_count,
+            SUM(CASE WHEN status = 'AVAILABLE' THEN 1 ELSE 0 END) as available_count,
+            SUM(CASE WHEN status = 'LOANED' THEN 1 ELSE 0 END) as loaned_count,
+            SUM(CASE WHEN status = 'DECOMMISSIONED' THEN 1 ELSE 0 END) as decommissioned_count
+        FROM books 
+        WHERE isbn = #{isbn}
+    </select>
+
+    <!-- Count by Status -->
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*) FROM books 
+        WHERE status = #{status, typeHandler=org.apache.ibatis.type.EnumTypeHandler}
+    </select>
+
+</mapper>

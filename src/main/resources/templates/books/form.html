@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="${isEdit ? '蔵書編集' : '蔵書登録'}">蔵書登録</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="mb-4">
+            <h2>
+                <i class="bi bi-book"></i> 
+                <span th:text="${isEdit ? '蔵書編集' : '蔵書登録'}">蔵書登録</span>
+            </h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/books}">蔵書一覧</a></li>
+                    <li class="breadcrumb-item active" aria-current="page" 
+                        th:text="${isEdit ? '編集' : '新規登録'}">新規登録</li>
+                </ol>
+            </nav>
+        </div>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="${isEdit ? '/books/' + book.id : '/books'}" 
+                              th:object="${book}" 
+                              method="post">
+                            
+                            <!-- フォームバリデーションエラー -->
+                            <div th:replace="~{fragments/alert :: form-errors}"></div>
+                            
+                            <!-- タイトル（必須） -->
+                            <div class="mb-3">
+                                <label for="title" class="form-label">
+                                    タイトル <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" 
+                                       id="title" 
+                                       th:field="*{title}" 
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('title')} ? 'is-invalid' : ''"
+                                       placeholder="書籍のタイトルを入力"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}">
+                                    <span th:errors="*{title}">タイトルエラー</span>
+                                </div>
+                            </div>
+                            
+                            <!-- 著者（必須） -->
+                            <div class="mb-3">
+                                <label for="author" class="form-label">
+                                    著者 <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" 
+                                       id="author" 
+                                       th:field="*{author}" 
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('author')} ? 'is-invalid' : ''"
+                                       placeholder="著者名を入力"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('author')}">
+                                    <span th:errors="*{author}">著者エラー</span>
+                                </div>
+                            </div>
+                            
+                            <!-- ISBN -->
+                            <div class="mb-3">
+                                <label for="isbn" class="form-label">ISBN</label>
+                                <input type="text" 
+                                       id="isbn" 
+                                       th:field="*{isbn}" 
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('isbn')} ? 'is-invalid' : ''"
+                                       placeholder="ISBN番号を入力（オプション）">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('isbn')}">
+                                    <span th:errors="*{isbn}">ISBNエラー</span>
+                                </div>
+                                <div class="form-text">
+                                    同じISBNの書籍を複数登録できます（複数冊管理）
+                                </div>
+                            </div>
+                            
+                            <!-- 出版社 -->
+                            <div class="mb-3">
+                                <label for="publisher" class="form-label">出版社</label>
+                                <input type="text" 
+                                       id="publisher" 
+                                       th:field="*{publisher}" 
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('publisher')} ? 'is-invalid' : ''"
+                                       placeholder="出版社名を入力（オプション）">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('publisher')}">
+                                    <span th:errors="*{publisher}">出版社エラー</span>
+                                </div>
+                            </div>
+                            
+                            <!-- 出版年 -->
+                            <div class="mb-3">
+                                <label for="publishYear" class="form-label">出版年</label>
+                                <input type="number" 
+                                       id="publishYear" 
+                                       th:field="*{publishYear}" 
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('publishYear')} ? 'is-invalid' : ''"
+                                       placeholder="出版年を入力（オプション）"
+                                       min="1000"
+                                       max="9999">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('publishYear')}">
+                                    <span th:errors="*{publishYear}">出版年エラー</span>
+                                </div>
+                            </div>
+                            
+                            <!-- 状態（編集時のみ表示、読み取り専用） -->
+                            <div class="mb-3" th:if="${isEdit}">
+                                <label class="form-label">現在の状態</label>
+                                <div>
+                                    <span th:if="${book.status.name() == 'AVAILABLE'}" 
+                                          class="badge bg-success fs-6">利用可能</span>
+                                    <span th:if="${book.status.name() == 'LOANED'}" 
+                                          class="badge bg-warning text-dark fs-6">貸出中</span>
+                                    <span th:if="${book.status.name() == 'DECOMMISSIONED'}" 
+                                          class="badge bg-danger fs-6">除籍</span>
+                                </div>
+                                <div class="form-text">
+                                    状態は貸出・返却・除籍処理によって自動的に変更されます
+                                </div>
+                            </div>
+                            
+                            <!-- ボタン -->
+                            <div class="d-flex justify-content-between mt-4">
+                                <a th:href="@{/books}" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-left"></i> キャンセル
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i> 
+                                    <span th:text="${isEdit ? '更新' : '登録'}">登録</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- 必須項目の説明 -->
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-info-circle"></i>
+                    <span class="text-danger">*</span> は必須項目です
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

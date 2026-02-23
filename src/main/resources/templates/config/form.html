@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>システム設定</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="mb-4">
+            <h2>
+                <i class="bi bi-gear"></i> システム設定
+            </h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/statistics}">ダッシュボード</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">システム設定</li>
+                </ol>
+            </nav>
+        </div>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="@{/config}" 
+                              th:object="${config}" 
+                              method="post">
+                            
+                            <!-- フォームバリデーションエラー -->
+                            <div th:replace="~{fragments/alert :: form-errors}"></div>
+                            
+                            <!-- 成功メッセージ -->
+                            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                                <i class="bi bi-check-circle"></i>
+                                <span th:text="${successMessage}">成功メッセージ</span>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                            
+                            <!-- エラーメッセージ -->
+                            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                <span th:text="${errorMessage}">エラーメッセージ</span>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                            
+                            <!-- 最大貸出数（必須） -->
+                            <div class="mb-4">
+                                <label for="maxLoanLimit" class="form-label">
+                                    最大貸出数 <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" 
+                                       id="maxLoanLimit" 
+                                       th:field="*{maxLoanLimit}" 
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('maxLoanLimit')} ? 'is-invalid' : ''"
+                                       placeholder="最大貸出数を入力"
+                                       min="1"
+                                       max="100"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('maxLoanLimit')}">
+                                    <span th:errors="*{maxLoanLimit}">最大貸出数エラー</span>
+                                </div>
+                                <div class="form-text">
+                                    利用者が同時に借りられる蔵書の上限数（1〜100冊）
+                                </div>
+                            </div>
+                            
+                            <!-- 貸出期間（必須） -->
+                            <div class="mb-4">
+                                <label for="loanPeriodDays" class="form-label">
+                                    貸出期間（日数） <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" 
+                                       id="loanPeriodDays" 
+                                       th:field="*{loanPeriodDays}" 
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('loanPeriodDays')} ? 'is-invalid' : ''"
+                                       placeholder="貸出期間を入力"
+                                       min="1"
+                                       max="365"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('loanPeriodDays')}">
+                                    <span th:errors="*{loanPeriodDays}">貸出期間エラー</span>
+                                </div>
+                                <div class="form-text">
+                                    蔵書の貸出期間（1〜365日）
+                                </div>
+                            </div>
+                            
+                            <!-- 更新情報（表示のみ） -->
+                            <div class="mb-4" th:if="${config.updatedAt != null}">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h6 class="card-subtitle mb-2 text-muted">更新情報</h6>
+                                        <p class="card-text mb-1">
+                                            <strong>最終更新日時:</strong> 
+                                            <span th:text="${#temporals.format(config.updatedAt, 'yyyy年MM月dd日 HH:mm:ss')}">2024-01-01 12:00:00</span>
+                                        </p>
+                                        <p class="card-text mb-0">
+                                            <strong>更新者:</strong> 
+                                            <span th:text="${config.updatedBy}">librarian</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- ボタン -->
+                            <div class="d-flex justify-content-between mt-4">
+                                <a th:href="@{/statistics}" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-left"></i> ダッシュボードに戻る
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i> 設定を更新
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- 注意事項 -->
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>注意:</strong> 設定変更は即座に反映され、以降の貸出処理に適用されます。
+                    <span class="text-danger">*</span> は必須項目です。
+                </div>
+                
+                <!-- 設定の説明 -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="bi bi-question-circle"></i> 設定項目の説明</h6>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">最大貸出数</dt>
+                            <dd class="col-sm-8">
+                                利用者が同時に借りられる蔵書の上限数です。
+                                この数を超えて貸出処理を行うことはできません。
+                            </dd>
+                            
+                            <dt class="col-sm-4">貸出期間</dt>
+                            <dd class="col-sm-8 mb-0">
+                                蔵書を貸し出す際の標準期間（日数）です。
+                                返却予定日は貸出日にこの日数を加算して自動計算されます。
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
